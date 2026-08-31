@@ -1,0 +1,597 @@
+@import "tailwindcss";
+
+@theme {
+  --color-void: #05070f;
+  --color-deep: #090d19;
+  --color-surface: #0d1220;
+  --color-raise: #121828;
+  --color-line: #1e2740;
+  --color-line-2: #2c3854;
+  --color-ink: #eef2fb;
+  --color-muted: #98a3bf;
+  --color-dim: #6a7592;
+  --color-plasma: #6fe3f2;
+  --color-nova: #a98bff;
+
+  --font-sans: "Sora", Helvetica, sans-serif;
+  --font-display: "Unbounded", "Sora", Helvetica, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --breakpoint-xs: 620px;
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 700px;
+  --breakpoint-lg: 900px;
+  --breakpoint-xl: 940px;
+  --breakpoint-2xl: 980px;
+  --breakpoint-3xl: 1000px;
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    background: var(--color-void);
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-void);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 15.5px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    text-wrap: pretty;
+  }
+
+  h1, h2, h3, h4, p, ul, li, dl, dd, dt, figure {
+    margin: 0;
+    padding: 0;
+  }
+
+  h1, h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+  }
+
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 500;
+  }
+
+  ul {
+    list-style: none;
+  }
+
+  a {
+    color: var(--color-plasma);
+    text-decoration: none;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+
+  section {
+    scroll-margin-top: 84px;
+  }
+
+  ::selection {
+    background: rgba(111, 227, 242, 0.25);
+  }
+
+  :focus-visible {
+    outline: 1.5px solid var(--color-plasma);
+    outline-offset: 4px;
+    border-radius: 6px;
+  }
+}
+
+/* Set by <Cursor> only once it has decided to draw itself, so a device it
+   bows out on (touch, reduced motion) never loses its system pointer.
+   Deliberately unlayered: Tailwind orders `utilities` after `base`, so a
+   `cursor-pointer` class would win on layer order alone and leave the system
+   arrow showing through on buttons and links. Unlayered rules outrank both. */
+html.cursor-hidden,
+html.cursor-hidden * {
+  cursor: none;
+}
+
+@keyframes lift {
+  from { opacity: 0; transform: translateY(26px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes spinSlow {
+  to { transform: rotate(360deg); }
+}
+@keyframes spinBack {
+  to { transform: rotate(-360deg); }
+}
+@keyframes pulseRing {
+  0% { opacity: .55; transform: scale(1); }
+  70% { opacity: 0; transform: scale(1.28); }
+  100% { opacity: 0; transform: scale(1.28); }
+}
+@keyframes marquee {
+  from { transform: translate3d(0,0,0); }
+  to { transform: translate3d(-50%,0,0); }
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0); opacity: .75; }
+  50% { transform: translateY(7px); opacity: 1; }
+}
+@keyframes floaty {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+@keyframes cursorRipple {
+  from { opacity: .85; transform: translate(-50%,-50%) scale(.25); }
+  to { opacity: 0; transform: translate(-50%,-50%) scale(2.3); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}
+
+@layer components {
+  .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-dim);
+    transition: color .25s ease;
+  }
+  .nav-link[data-active] {
+    color: var(--color-ink);
+  }
+  .nav-link:hover {
+    color: var(--color-plasma);
+  }
+  .nav-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--color-line-2);
+    transition: background .25s ease, box-shadow .25s ease;
+  }
+  .nav-link[data-active] .nav-dot,
+  .nav-link:hover .nav-dot {
+    background: var(--color-plasma);
+    box-shadow: 0 0 10px var(--color-plasma);
+  }
+  .pill-btn {
+    display: inline-flex;
+    align-items: center;
+    height: 48px;
+    padding: 0 22px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .stack-card {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: 22px;
+    padding: 26px 24px 28px;
+    border: 1px solid rgba(var(--accent), 0.16);
+    background:
+      radial-gradient(115% 68% at 50% 120%, rgba(var(--accent), 0.15), transparent 72%),
+      linear-gradient(180deg, rgba(var(--accent), 0.05), rgba(4, 7, 15, 0.9) 58%),
+      #05080f;
+    box-shadow:
+      0 36px 84px -48px rgba(0,0,0,0.95),
+      0 14px 46px -34px rgba(var(--accent), 0.22),
+      inset 0 1px 0 rgba(255,255,255,0.05);
+    transition: transform .6s cubic-bezier(.2,.7,.2,1), border-color .6s ease, box-shadow .6s ease;
+  }
+  .stack-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(var(--accent), 0.32);
+    box-shadow:
+      0 46px 96px -50px rgba(0,0,0,0.95),
+      0 18px 56px -32px rgba(var(--accent), 0.34),
+      inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+  /* Edge light: a gradient ring masked to the rounded border path, so the
+     glow wraps the bottom-right corner instead of being clipped by it.
+     Brightest at the planet (bottom-right), fading along the bottom and
+     up the right edge as it moves away. */
+  .stack-card::before,
+  .stack-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 22px;
+    background: radial-gradient(
+      135% 135% at 100% 100%,
+      rgb(var(--accent)) 0%,
+      rgba(var(--accent), 0.95) 20%,
+      rgba(var(--accent), 0.6) 40%,
+      rgba(var(--accent), 0.18) 58%,
+      transparent 74%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+  /* crisp edge line */
+  .stack-card::after {
+    padding: 2px;
+    z-index: 4;
+  }
+  /* soft bloom around the same edge */
+  .stack-card::before {
+    padding: 4px;
+    filter: blur(7px);
+    opacity: 0.85;
+    z-index: 3;
+  }
+  /* Large orbital arc sweeping behind the About section's right column.
+     A masked gradient ring so the stroke fades out instead of drawing a
+     hard, closed circle. */
+  /* Bright partial arc rings around the hero portrait. Conic gradient
+     masked to a ring, so only part of the circle is lit. */
+  .hero-arc {
+    position: absolute;
+    border-radius: 50%;
+    padding: 3px;
+    background: conic-gradient(
+      from 0deg,
+      rgba(64, 158, 255, 0) 0deg,
+      rgba(96, 196, 255, 0.95) 34deg,
+      rgba(186, 236, 255, 1) 92deg,
+      rgba(96, 196, 255, 0.95) 150deg,
+      rgba(64, 158, 255, 0) 190deg,
+      rgba(64, 158, 255, 0) 214deg,
+      rgba(96, 196, 255, 0.9) 262deg,
+      rgba(170, 228, 255, 1) 300deg,
+      rgba(96, 196, 255, 0.85) 332deg,
+      rgba(64, 158, 255, 0) 360deg
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    filter: drop-shadow(0 0 12px rgba(70, 170, 255, 0.9))
+      drop-shadow(0 0 26px rgba(50, 140, 245, 0.55));
+    pointer-events: none;
+  }
+  /* thinner companion arc, lit on the opposite side */
+  .hero-arc--thin {
+    padding: 1.6px;
+    background: conic-gradient(
+      from 0deg,
+      rgba(64, 158, 255, 0) 0deg,
+      rgba(64, 158, 255, 0) 148deg,
+      rgba(120, 205, 255, 0.9) 208deg,
+      rgba(190, 238, 255, 1) 250deg,
+      rgba(120, 205, 255, 0.8) 296deg,
+      rgba(64, 158, 255, 0) 344deg,
+      rgba(64, 158, 255, 0) 360deg
+    );
+    filter: drop-shadow(0 0 9px rgba(80, 180, 255, 0.75));
+  }
+  /* short accent sweep */
+  .hero-arc--sweep {
+    padding: 2px;
+    background: conic-gradient(
+      from 0deg,
+      rgba(64, 158, 255, 0) 0deg,
+      rgba(64, 158, 255, 0) 60deg,
+      rgba(150, 220, 255, 0.95) 104deg,
+      rgba(100, 195, 255, 0.5) 140deg,
+      rgba(64, 158, 255, 0) 172deg,
+      rgba(64, 158, 255, 0) 360deg
+    );
+    filter: drop-shadow(0 0 10px rgba(80, 180, 255, 0.8));
+  }
+
+  /* Unmasked frame carrying the circle's geometry, so the node can sit on
+     the arc without being clipped by the ring's mask. */
+  .about-orbit {
+    position: absolute;
+    top: 50%;
+    right: -6%;
+    width: min(760px, 66%);
+    aspect-ratio: 1;
+    transform: translateY(-50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .about-orbit--inner {
+    width: min(600px, 52%);
+    right: -2%;
+  }
+  /* The arc rides the gutter between the two columns; once the layout
+     stacks there is no gutter, so it would cross the body copy. */
+  @media (max-width: 899px) {
+    .about-orbit {
+      display: none;
+    }
+  }
+  /* the drawn ring: a conic gradient lit across the left-hand sweep — the
+     only part of the circle that falls inside the section */
+  .about-orbit-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    padding: 1px;
+    background: conic-gradient(
+      from 0deg,
+      transparent 0deg,
+      transparent 150deg,
+      rgba(111, 227, 242, 0.14) 195deg,
+      rgba(111, 227, 242, 0.6) 262deg,
+      rgba(111, 227, 242, 0.45) 300deg,
+      rgba(111, 227, 242, 0.1) 342deg,
+      transparent 360deg
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+  .about-orbit--inner .about-orbit-ring {
+    background: conic-gradient(
+      from 0deg,
+      transparent 0deg,
+      transparent 170deg,
+      rgba(111, 227, 242, 0.08) 210deg,
+      rgba(111, 227, 242, 0.26) 268deg,
+      rgba(111, 227, 242, 0.16) 305deg,
+      transparent 345deg
+    );
+  }
+  /* glowing node riding the arc's leftmost point */
+  .about-orbit-node {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 9px;
+    height: 9px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: var(--color-plasma);
+    box-shadow:
+      0 0 8px var(--color-plasma),
+      0 0 22px rgba(111, 227, 242, 0.75);
+  }
+
+  /* Planet horizon at the foot of the stats section. Sized so only the top
+     ~10% of the sphere clears the section's bottom edge. */
+  .stats-horizon {
+    --horizon-w: min(1130px, 80vw);
+    position: absolute;
+    left: 50%;
+    bottom: calc(-1 * (var(--horizon-w) - clamp(66px, 8vw, 115px)));
+    width: var(--horizon-w);
+    height: var(--horizon-w);
+    transform: translateX(-50%);
+    pointer-events: none;
+    z-index: 1;
+    overflow: visible;
+  }
+  .stack-planet {
+    position: absolute;
+    right: -18%;
+    bottom: -26%;
+    width: 80%;
+    aspect-ratio: 1;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ---- Space cursor -------------------------------------------------
+     Everything rides above the page in one fixed layer. The layer fades in
+     on first pointer move so the arrow never sits parked at 0,0 on load. */
+  .cursor-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .28s ease;
+  }
+  .cursor-layer[data-ready] {
+    opacity: 1;
+  }
+  /* Positioned at the layer origin and moved wholly by transform, so a frame
+     costs one composited write and never a layout pass. */
+  .cursor-cell,
+  .cursor-spark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    will-change: transform;
+  }
+  .cursor-spark {
+    border-radius: 50%;
+    background: var(--color-plasma);
+    box-shadow: 0 0 7px rgba(111, 227, 242, 0.9);
+  }
+  .cursor-spark:nth-child(even) {
+    background: var(--color-nova);
+    box-shadow: 0 0 7px rgba(169, 139, 255, 0.9);
+  }
+
+  /* Shifted so the blade's tip — not the svg's corner — lands on the true
+     pointer position, and scaled about that same tip. */
+  .cursor-arrow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    overflow: visible;
+    transform: translate(-2.2px, -1.8px);
+    transform-origin: 2.2px 1.8px;
+    filter:
+      drop-shadow(0 0 5px rgba(111, 227, 242, 0.85))
+      drop-shadow(0 0 14px rgba(169, 139, 255, 0.55));
+    transition: transform .24s cubic-bezier(.2,.7,.2,1), opacity .18s ease;
+  }
+  .cursor-blade {
+    fill: rgba(5, 7, 15, 0.5);
+    stroke-width: 1.7;
+    stroke-linejoin: round;
+  }
+  .cursor-orbit {
+    fill: none;
+    stroke: var(--color-nova);
+    stroke-width: .7;
+    opacity: .42;
+    transition: opacity .25s ease;
+  }
+  .cursor-moon {
+    filter: drop-shadow(0 0 3px rgba(111, 227, 242, 0.95));
+  }
+
+  /* Hover halo, held at scale 0 until there is something to click. */
+  .cursor-ring,
+  .cursor-beam,
+  .cursor-deny {
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(.55);
+    transition: opacity .22s ease, transform .3s cubic-bezier(.2,.7,.2,1);
+  }
+  .cursor-ring {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 1px solid rgba(111, 227, 242, 0.55);
+    box-shadow:
+      0 0 20px -5px rgba(111, 227, 242, 0.8),
+      inset 0 0 16px -6px rgba(169, 139, 255, 0.9);
+  }
+  .cursor-ripple i {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(111, 227, 242, 0.9);
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(.25);
+  }
+  .cursor-ripple.is-firing i {
+    animation: cursorRipple .62s cubic-bezier(.2,.7,.2,1) forwards;
+  }
+  .cursor-ripple.is-firing i:nth-child(2) {
+    animation-delay: .1s;
+    border-color: rgba(169, 139, 255, 0.85);
+  }
+
+  .cursor-beam {
+    width: 2px;
+    height: 24px;
+    border-radius: 2px;
+    background: linear-gradient(
+      180deg,
+      transparent,
+      var(--color-plasma) 20%,
+      #ffffff 50%,
+      var(--color-plasma) 80%,
+      transparent
+    );
+    box-shadow: 0 0 10px rgba(111, 227, 242, 0.9);
+  }
+  .cursor-beam::before,
+  .cursor-beam::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    width: 9px;
+    height: 1.5px;
+    border-radius: 2px;
+    background: var(--color-plasma);
+    transform: translateX(-50%);
+  }
+  .cursor-beam::before { top: 0; }
+  .cursor-beam::after { bottom: 0; }
+
+  .cursor-deny {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1.5px solid #ff7a9c;
+    box-shadow:
+      0 0 14px -2px rgba(255, 122, 156, 0.8),
+      inset 0 0 10px -4px rgba(255, 122, 156, 0.9);
+  }
+  .cursor-deny::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: -1.5px;
+    right: -1.5px;
+    height: 1.5px;
+    background: #ff7a9c;
+    transform: rotate(-45deg);
+  }
+
+  .cursor-cell[data-state="hover"] .cursor-arrow {
+    transform: translate(-2.2px, -1.8px) scale(1.15);
+  }
+  .cursor-cell[data-state="hover"] .cursor-orbit {
+    opacity: .95;
+  }
+  .cursor-cell[data-state="hover"] .cursor-ring {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  /* The blade steps aside entirely for the states that replace it. */
+  .cursor-cell[data-state="text"] .cursor-arrow,
+  .cursor-cell[data-state="blocked"] .cursor-arrow {
+    opacity: 0;
+    transform: translate(-2.2px, -1.8px) scale(.4);
+  }
+  .cursor-cell[data-state="text"] .cursor-beam,
+  .cursor-cell[data-state="blocked"] .cursor-deny {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  /* Last, so a press reads on top of whichever state is already showing. */
+  .cursor-cell[data-down] .cursor-arrow {
+    transform: translate(-2.2px, -1.8px) scale(.88);
+  }
+  .cursor-cell[data-down] .cursor-ring {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(.82);
+  }
+}
