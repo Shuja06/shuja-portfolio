@@ -139,6 +139,78 @@ html.cursor-hidden * {
   to { opacity: 0; transform: translate(-50%,-50%) scale(2.3); }
 }
 
+/* ---- Preloader sequence -------------------------------------------
+   Split by property: anything that also spins keeps `transform` free for
+   its rotation and fades on `opacity` alone. */
+@keyframes plFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes plOut {
+  to { opacity: 0; transform: scale(.98); }
+}
+@keyframes plCoreIn {
+  0% { opacity: 0; transform: scale(.05); }
+  55% { opacity: 1; transform: scale(1.28); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes plGlow {
+  0% { opacity: 0; transform: scale(.08); }
+  20% { opacity: 1; transform: scale(1); }
+  100% { opacity: .38; transform: scale(1.18); }
+}
+@keyframes plRingIn {
+  from { opacity: 0; transform: scale(.5); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes plCrossX {
+  from { opacity: 0; transform: scaleX(0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes plCrossY {
+  from { opacity: 0; transform: scaleY(0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes plHudOut {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.5); }
+}
+@keyframes plLetter {
+  from { opacity: 0; transform: translateY(12px); filter: blur(7px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes plWipe {
+  from { opacity: 0; transform: scaleX(0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes plBeam {
+  0% { opacity: 0; transform: scaleY(.04); }
+  45% { opacity: 1; transform: scaleY(1); }
+  100% { opacity: .55; transform: scaleY(1); }
+}
+@keyframes plBracketL {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes plBracketR {
+  from { opacity: 0; transform: translateX(-20px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes plDot {
+  from { opacity: 0; transform: scale(0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes plBurst {
+  0% { opacity: 0; transform: scale(.22); }
+  22% { opacity: 1; }
+  100% { opacity: 0; transform: scale(2.7); }
+}
+@keyframes plRays {
+  0% { opacity: 0; transform: scale(.3); }
+  30% { opacity: .85; }
+  100% { opacity: 0; transform: scale(1.55); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {
@@ -593,5 +665,403 @@ html.cursor-hidden * {
   .cursor-cell[data-down] .cursor-ring {
     opacity: 1;
     transform: translate(-50%, -50%) scale(.82);
+  }
+
+  /* ---- Preloader ----------------------------------------------------
+     Sits below the drawn cursor (9999) so the pointer stays part of the
+     scene while the sequence plays. Everything inside is centred by
+     negative margins rather than a translate, leaving `transform` free for
+     the scale and spin animations. */
+  .pl-root {
+    position: fixed;
+    inset: 0;
+    z-index: 9990;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(62% 52% at 50% 44%, #070c18, #04060d 68%, #03050b);
+    transition:
+      opacity .68s cubic-bezier(.4,0,.2,1),
+      transform .68s cubic-bezier(.4,0,.2,1),
+      filter .68s ease;
+  }
+  /* The overlay rushes past the viewer as the site fades up behind it. */
+  .pl-root[data-exit] {
+    opacity: 0;
+    transform: scale(1.16);
+    filter: blur(9px);
+    pointer-events: none;
+  }
+
+  /* One node carrying the whole star field as a box-shadow list. */
+  .pl-stars {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    border-radius: 50%;
+    animation: plFade 1.1s ease both;
+  }
+
+  /* Square, so the percentage insets below describe true circles and a
+     percentage margin means the same thing on both axes. */
+  .pl-stage {
+    position: relative;
+    width: min(560px, 76vmin);
+    aspect-ratio: 1;
+  }
+
+  /* ---- core ignition + interface formation ---- */
+  .pl-hud {
+    position: absolute;
+    inset: 0;
+    animation: plHudOut .42s cubic-bezier(.4,0,.9,.4) .96s both;
+  }
+  .pl-core {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 40px;
+    height: 40px;
+    margin: -20px 0 0 -20px;
+    border-radius: 50%;
+    border: 2px solid var(--color-plasma);
+    box-shadow:
+      0 0 18px rgba(111,227,242,.85),
+      inset 0 0 12px rgba(111,227,242,.55);
+    animation: plCoreIn .5s cubic-bezier(.2,.9,.2,1) both;
+  }
+  .pl-core-glow {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 42%;
+    height: 42%;
+    margin: -21% 0 0 -21%;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      rgba(111,227,242,.5),
+      rgba(111,227,242,.12) 38%,
+      transparent 68%
+    );
+    filter: blur(10px);
+    animation: plGlow 1.5s ease-out both;
+  }
+  .pl-dash {
+    position: absolute;
+    inset: 20%;
+    border-radius: 50%;
+    border: 1px dashed rgba(120,180,255,.26);
+    animation: plFade .8s ease .06s both, spinSlow 26s linear infinite;
+  }
+  .pl-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(111,227,242,.26);
+  }
+  .pl-ring--1 {
+    inset: 30%;
+    animation: plRingIn .62s cubic-bezier(.2,.8,.2,1) .40s both;
+  }
+  .pl-ring--2 {
+    inset: 12%;
+    border-color: rgba(169,139,255,.22);
+    animation: plRingIn .70s cubic-bezier(.2,.8,.2,1) .52s both;
+  }
+  /* Borrows the hero portrait's lit arc so the boot screen and the page
+     underneath are drawn with the same instrument. */
+  .pl-arc {
+    inset: 4%;
+    animation: plFade .7s ease .50s both, spinSlow 14s linear infinite;
+  }
+  .pl-cross {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+  }
+  .pl-cross--x {
+    width: 96%;
+    height: 1px;
+    margin-left: -48%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(111,227,242,.45) 20%,
+      rgba(111,227,242,.45) 80%,
+      transparent
+    );
+    animation: plCrossX .6s cubic-bezier(.2,.8,.2,1) .42s both;
+  }
+  .pl-cross--y {
+    width: 1px;
+    height: 96%;
+    margin-top: -48%;
+    background: linear-gradient(
+      180deg,
+      transparent,
+      rgba(111,227,242,.45) 20%,
+      rgba(111,227,242,.45) 80%,
+      transparent
+    );
+    animation: plCrossY .6s cubic-bezier(.2,.8,.2,1) .48s both;
+  }
+  /* Negative delays start each node at a different point on its circle,
+     which is cheaper than nesting a rotated wrapper per node. */
+  .pl-orbit {
+    position: absolute;
+    border-radius: 50%;
+  }
+  .pl-orbit > i {
+    position: absolute;
+    top: -3.5px;
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    margin-left: -3.5px;
+    border-radius: 50%;
+    background: var(--color-plasma);
+    box-shadow: 0 0 12px var(--color-plasma);
+  }
+  .pl-orbit--a {
+    inset: 12%;
+    animation: plFade .5s ease .56s both, spinSlow 9s linear -2.2s infinite;
+  }
+  .pl-orbit--b {
+    inset: 30%;
+    animation: plFade .5s ease .62s both, spinBack 7s linear -4.4s infinite;
+  }
+  .pl-orbit--b > i {
+    background: var(--color-nova);
+    box-shadow: 0 0 12px var(--color-nova);
+  }
+  .pl-orbit--c {
+    inset: 4%;
+    animation: plFade .5s ease .68s both, spinSlow 12s linear -8s infinite;
+  }
+  .pl-orbit--c > i {
+    width: 5px;
+    height: 5px;
+    top: -2.5px;
+    margin-left: -2.5px;
+    background: var(--color-nova);
+    box-shadow: 0 0 10px var(--color-nova);
+  }
+
+  /* ---- identity reveal ---- */
+  .pl-id {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    animation: plOut .24s ease 1.46s both;
+  }
+  .pl-id-ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 88%;
+    height: 88%;
+    margin: -44% 0 0 -44%;
+    border-radius: 50%;
+    border: 1px dotted rgba(120,180,255,.14);
+    animation: plFade .6s ease 1s both, spinSlow 40s linear infinite;
+  }
+  .pl-name {
+    display: flex;
+    justify-content: center;
+    /* Balances the tracking that trails the final letter, so the word sits
+       optically centred rather than pushed left. */
+    padding-left: .32em;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(19px, 5vw, 42px);
+    letter-spacing: .32em;
+    color: var(--color-ink);
+    text-shadow: 0 0 30px rgba(111,227,242,.45);
+    white-space: pre;
+  }
+  .pl-name span {
+    animation: plLetter .5s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .pl-divider {
+    display: block;
+    width: min(340px, 62vw);
+    height: 1px;
+    margin: clamp(14px,2.4vw,22px) auto 0;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(111,227,242,.75),
+      rgba(169,139,255,.6),
+      transparent
+    );
+    animation: plWipe .55s cubic-bezier(.2,.8,.2,1) 1.16s both;
+  }
+  .pl-sub {
+    margin-top: clamp(10px,1.6vw,14px);
+    font-family: var(--font-mono);
+    font-size: clamp(9.5px,1.5vw,11.5px);
+    letter-spacing: .26em;
+    text-transform: uppercase;
+    color: var(--color-plasma);
+    opacity: .85;
+    animation: plFade .5s ease 1.26s both;
+  }
+
+  /* ---- system online ---- */
+  .pl-sys {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    animation: plOut .2s ease 1.78s both;
+  }
+  .pl-beam {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 2px;
+    height: 72%;
+    margin: -36% 0 0 -1px;
+    background: linear-gradient(
+      180deg,
+      transparent,
+      rgba(111,227,242,.9) 38%,
+      #ffffff 50%,
+      rgba(111,227,242,.9) 62%,
+      transparent
+    );
+    box-shadow: 0 0 26px rgba(111,227,242,.8);
+    animation: plBeam .5s cubic-bezier(.2,.8,.2,1) 1.5s both;
+  }
+  .pl-sys-row {
+    display: flex;
+    align-items: center;
+    gap: clamp(12px,2.4vw,20px);
+  }
+  .pl-bracket {
+    width: 13px;
+    height: 34px;
+    border: 1.5px solid var(--color-plasma);
+    box-shadow: 0 0 12px rgba(111,227,242,.45);
+  }
+  .pl-bracket--l {
+    border-right: none;
+    animation: plBracketL .45s cubic-bezier(.2,.8,.2,1) 1.54s both;
+  }
+  .pl-bracket--r {
+    border-left: none;
+    animation: plBracketR .45s cubic-bezier(.2,.8,.2,1) 1.54s both;
+  }
+  .pl-sys-text {
+    font-family: var(--font-mono);
+    font-size: clamp(12px,2.4vw,19px);
+    letter-spacing: .3em;
+    text-transform: uppercase;
+    color: #dffaff;
+    text-shadow: 0 0 22px rgba(111,227,242,.8);
+    /* tracking trails the last letter; pull the bracket back to match */
+    margin-right: -.3em;
+    animation: plFade .4s ease 1.56s both;
+  }
+  .pl-sys-pip {
+    width: 5px;
+    height: 5px;
+    margin-top: clamp(16px,2.6vw,24px);
+    border-radius: 50%;
+    background: var(--color-plasma);
+    box-shadow: 0 0 12px var(--color-plasma);
+    animation: plDot .4s cubic-bezier(.2,.8,.2,1) 1.6s both;
+  }
+  .pl-dots {
+    display: flex;
+    gap: 13px;
+    margin-top: clamp(14px,2.2vw,20px);
+  }
+  .pl-dots i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-nova);
+    box-shadow: 0 0 11px var(--color-nova);
+    animation: plDot .45s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .pl-dots i:nth-child(1) { animation-delay: 1.64s; }
+  .pl-dots i:nth-child(2) { animation-delay: 1.70s; }
+  .pl-dots i:nth-child(3) { animation-delay: 1.76s; }
+
+  /* ---- transition ----
+     Both outlive the 2.0s handover on purpose: they are still expanding as
+     the overlay dissolves, so the burst carries through into the page. */
+  .pl-burst {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 46%;
+    height: 46%;
+    margin: -23% 0 0 -23%;
+    padding: 2px;
+    border-radius: 50%;
+    background: conic-gradient(
+      from 0deg,
+      #6fe3f2,
+      #a98bff 42%,
+      #6fe3f2 78%,
+      #a98bff 100%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    filter:
+      drop-shadow(0 0 18px rgba(111,227,242,.9))
+      drop-shadow(0 0 44px rgba(169,139,255,.6));
+    animation: plBurst .9s cubic-bezier(.16,.8,.3,1) 1.78s both;
+  }
+  /* Speed lines: one repeating conic gradient, masked to an annulus so the
+     streaks start clear of the ring and fade before the frame edge. */
+  .pl-rays {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 150%;
+    height: 150%;
+    margin: -75% 0 0 -75%;
+    background: repeating-conic-gradient(
+      from 0deg,
+      rgba(111,227,242,0) 0deg 2.2deg,
+      rgba(160,220,255,.5) 2.2deg 2.6deg
+    );
+    -webkit-mask: radial-gradient(circle, transparent 17%, #000 33%, #000 57%, transparent 74%);
+    mask: radial-gradient(circle, transparent 17%, #000 33%, #000 57%, transparent 74%);
+    animation: plRays .85s cubic-bezier(.2,.7,.2,1) 1.8s both;
+  }
+
+  /* ---- the site underneath ----
+     Opacity only: a transform or filter here would make this element the
+     containing block for every `position: fixed` child (starfield, header,
+     cursor) and tear the layout apart mid-fade. */
+  .app-shell {
+    opacity: 0;
+    transition: opacity .8s cubic-bezier(.4,0,.2,1);
+  }
+  .app-shell[data-ready] {
+    opacity: 1;
+  }
+  /* Holds the page's own entrance animations at frame zero while the boot
+     sequence plays, so the hero lifts in as part of the reveal instead of
+     having already finished behind the overlay. */
+  .app-shell:not([data-ready]),
+  .app-shell:not([data-ready]) * {
+    animation-play-state: paused !important;
   }
 }
